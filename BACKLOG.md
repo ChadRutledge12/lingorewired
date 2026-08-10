@@ -19,7 +19,7 @@ one thing you can do without me.
 
 | Slot | Item | Why it's here |
 |---|---|---|
-| **Quick win (S/M)** | LR-22 — Settings "✓ Saved" pill shows before any edit | Small, isolated, visible. Good warm-up task. |
+| **Quick win (S/M)** | LR-14 — color el/la by gender | Half of this already shipped as LR-32's sibling; the gender tint is the leftover. Cheap, visible, and gender is a real A1–B1 stumbling block. |
 | **Main build (M/L)** | LR-13 — native/neural audio (replace browser TTS) | Epic D's ceiling. LR-7, LR-32 and LR-36 all shipped 2026-07-31/08-01, so the import story is done; audio quality is now the biggest thing standing between this and a product people trust. |
 | **Yours, no code** | LR-24 — add `SUPABASE_SERVICE_ROLE_KEY` to `.env.local` | Blocks local cron/admin testing. Five minutes in the Supabase dashboard. |
 
@@ -83,7 +83,7 @@ talk-through with you before anyone writes code.
 |---|---|---|---|---|---|---|
 | LR-20 | `normalizeWord` diminutive over-stripping ("casita" → "ca") | Dedup/matching edge case | P3 | S | open | Suffix order fixed; regression test added |
 | LR-21 | Consolidate the button-heavy deck-detail page ("Grow" vs "Practice") | UX is getting crowded | P2 | M | open | Actions grouped into two clear intents |
-| LR-22 | Settings "✓ Saved" pill shows on first load before any edit | Minor UX oddity | P3 | S | open | Pill only appears after an actual save |
+| LR-22 | Settings "✓ Saved" pill shows on first load before any edit | Minor UX oddity | P3 | S | **shipped** `297e021` | — |
 | LR-23 | Backfill legacy decks missing a profile from the canonical profile | A canonical profile now exists | P3 | S | open | Amplify uses the canonical profile for old profile-less decks |
 
 ## 🙋 Epic G — Yours (no code from me)
