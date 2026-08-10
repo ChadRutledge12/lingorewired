@@ -39,6 +39,9 @@ export default function SettingsClient({ user, profile }) {
   // Compared against the current answers to drive the dirty state, and reset
   // on a successful save so "Saved" doesn't linger over fresh edits.
   const [saved, setSaved] = useState(() => JSON.stringify({ ...EMPTY_PROFILE, ...(profile || {}) }))
+  // The pill reports a save that happened in this session. Without this it
+  // would show on first load, since a freshly-loaded form isn't dirty either.
+  const [savedOnce, setSavedOnce] = useState(false)
 
   const dirty = JSON.stringify(answers) !== saved
 
@@ -69,6 +72,7 @@ export default function SettingsClient({ user, profile }) {
       const stored = { ...EMPTY_PROFILE, ...data.profile }
       setAnswers(stored)
       setSaved(JSON.stringify(stored))
+      setSavedOnce(true)
     } catch (err) {
       setError(err.message || 'Failed to save your profile')
     } finally {
@@ -192,7 +196,7 @@ export default function SettingsClient({ user, profile }) {
               {saving && <Loader2 className="size-4 animate-spin" />}
               {saving ? 'Saving...' : 'Save changes'}
             </Button>
-            {!dirty && !saving && (
+            {savedOnce && !dirty && !saving && (
               <span className="inline-flex items-center gap-1 text-sm text-muted-foreground">
                 <Check className="size-3.5" /> Saved
               </span>
