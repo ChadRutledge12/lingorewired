@@ -85,6 +85,7 @@ talk-through with you before anyone writes code.
 | LR-20 | `normalizeWord` diminutive over-stripping ("casita" → "ca") | Dedup/matching edge case | P3 | S | open | Suffix order fixed; regression test added |
 | LR-21 | Consolidate the button-heavy deck-detail page ("Grow" vs "Practice") | UX is getting crowded | P2 | M | open | Actions grouped into two clear intents |
 | LR-22 | Settings "✓ Saved" pill shows on first load before any edit | Minor UX oddity | P3 | S | **shipped** `297e021` | — |
+| LR-40 | **Design-system pass** (spec: `DESIGN_SYSTEM.md`) | The UI currently trips several of the spec's bans — a saturated blue-violet accent, hardcoded navy dark mode, 12px+ radii everywhere, decorative emoji (audit at the bottom of the spec). Restrained and deliberate reads as trustworthy, which matters for a learning tool | P2 | XL | open — do token layer first, then page by page | Tokens (neutrals, one muted accent, semantic, spacing, type, radius, elevation, motion) defined once in `globals.css`, light + dark; every page reviewed against §1–6 with no raw hex / arbitrary values left |
 | LR-23 | Backfill legacy decks missing a profile from the canonical profile | A canonical profile now exists | P3 | S | open | Amplify uses the canonical profile for old profile-less decks |
 
 ## 🙋 Epic G — Yours (no code from me)
