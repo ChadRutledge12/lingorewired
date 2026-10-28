@@ -82,4 +82,5 @@ Requires Node 20+ and a Supabase project.
 | [AI_RULES.md](AI_RULES.md) | Coding conventions for this repo |
 | [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) | UI design spec, plus an audit of where the current UI departs from it |
 | [BACKLOG.md](BACKLOG.md) | The LR-numbered backlog and today's sprint |
+| [HISTORY.md](HISTORY.md) | What changed each day since the project started |
 | [`/philosophy`](app/philosophy/page.js) | The learning method the app is growing toward (in-app page) |
