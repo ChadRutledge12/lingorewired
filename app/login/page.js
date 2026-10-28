@@ -95,7 +95,7 @@ function LoginForm() {
   const submitLabel = mode === 'login' ? 'Log in' : mode === 'signup' ? 'Sign up' : 'Send reset link'
 
   return (
-    <div className="min-h-screen flex flex-col bg-white dark:bg-[#0f1442]">
+    <div className="min-h-screen flex flex-col bg-white dark:bg-background">
       <div className="px-6 sm:px-10 py-6 flex flex-wrap items-center justify-between gap-y-2">
         <div className="flex items-center gap-3" role="img" aria-label="LingoRewired">
           <LogoMark className="size-10 sm:size-14" />
@@ -174,7 +174,7 @@ function LoginForm() {
 
           <p className="text-muted-foreground dark:text-white/60 text-sm mt-7 text-center">
             {mode === 'reset' ? (
-              <button type="button" onClick={() => switchMode('login')} className="font-medium text-primary hover:underline dark:text-[#A5B4FC]">
+              <button type="button" onClick={() => switchMode('login')} className="font-medium text-primary hover:underline">
                 Back to log in
               </button>
             ) : (
@@ -183,7 +183,7 @@ function LoginForm() {
                 <button
                   type="button"
                   onClick={() => switchMode(mode === 'login' ? 'signup' : 'login')}
-                  className="font-medium text-primary hover:underline dark:text-[#A5B4FC]">
+                  className="font-medium text-primary hover:underline">
                   {mode === 'login' ? 'Sign up' : 'Log in'}
                 </button>
               </>

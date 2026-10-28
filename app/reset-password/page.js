@@ -51,7 +51,7 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-white dark:bg-[#0f1442]">
+    <div className="min-h-screen flex flex-col bg-white dark:bg-background">
       <div className="px-6 sm:px-10 py-6 flex items-center justify-between">
         <div className="flex items-center gap-3" role="img" aria-label="LingoRewired">
           <LogoMark className="size-10 sm:size-14" />
