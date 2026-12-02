@@ -102,7 +102,7 @@ talk-through with you before anyone writes code.
 | LR-27 | Offline / PWA (local-first review queue + sync) | Commuter / spotty-connection persona; a real architecture project | P3 | XL | open |
 | LR-28 | Payments / monetization | When you flip to paid | P3 | XL | open |
 | LR-29 | Teacher dashboard | New audience | P3 | XL | open |
-| LR-35 | Grammar-synthesis layer | The long-term "method" bet (see `app/philosophy/page.js`) | P3 | XL | blocked — the sequencing fork in `DECISIONS.md` needs resolving with you first |
+| LR-35 | Grammar-synthesis layer | The long-term "method" bet (see `app/philosophy/page.js`) | P3 | XL | blocked — the sequencing fork in `docs/DECISIONS.md` needs resolving with you first |
 
 ---
 

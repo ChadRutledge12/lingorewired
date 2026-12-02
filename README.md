@@ -1,36 +1,60 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# LingoRewired
 
-## Getting Started
+A Spanish vocabulary app that builds your word list from your own life. You tell it your job, interests, goals and where you speak Spanish. Claude generates words that fit, and a spaced-repetition scheduler (FSRS) decides when you review each card.
 
-First, run the development server:
+Live at [lingorewired.vercel.app](https://lingorewired.vercel.app).
+
+## What it does
+
+- **Personalised decks.** An onboarding questionnaire plus a short placement check produces a deck matched to your level, interests and dialect.
+- **Import.** Paste a letter or article and get a deck of the words you need.
+- **Review.** Five modes (Smart, Flip, Type, Listen, Cloze). Smart mode picks the exercise from how well you know each card.
+- **Readings and translation.** Short generated stories and English-to-Spanish practice that use your own words.
+- **Knowledge cloud.** Every saved word, sized by how well you know it.
+- **Habit loop.** Daily goal, streak, streak freeze and reminder emails.
+
+## Built with
+
+Next.js (App Router) and React, plain JavaScript, Tailwind CSS with shadcn/ui, Supabase for the database and sign-in, the Anthropic API for generation, Resend for email, and Vercel for hosting.
+
+## Run it locally
+
+You need Node.js 20 or newer, a Supabase project, and an Anthropic API key.
+
+```bash
+npm install
+```
+
+Create a file named `.env.local` in the project root with the variables listed in [SECURITY.md](SECURITY.md#environment-variables). Then set up the database: open the Supabase dashboard, go to SQL Editor, and run `supabase/schema.sql`.
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000. Run `npm run lint` to check the code.
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+## Project layout
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Path | What is in it |
+|---|---|
+| `app/` | Screens and API routes (`app/api/`) |
+| `components/` | Reusable interface pieces (`components/ui/` holds shadcn primitives) |
+| `lib/` | Logic: scheduling, prompt building, Supabase clients |
+| `supabase/` | `schema.sql` plus numbered migration files |
+| `docs/` | Project context, coding rules, decisions, AI workflows and the design system |
+| `BACKLOG.md` | The numbered to-do list |
+| `middleware.js` | Refreshes the user's login session on each request |
+| `vercel.json` | Schedules the daily reminder job |
 
-## Learn More
+## Documentation
 
-To learn more about Next.js, take a look at the following resources:
+- [docs/PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md): what exists and how it fits together
+- [docs/DECISIONS.md](docs/DECISIONS.md): why things are built this way
+- [docs/AI_CONTEXT.md](docs/AI_CONTEXT.md): how the app calls Claude
+- [docs/AI_RULES.md](docs/AI_RULES.md): coding conventions
+- [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md): interface design rules
+- [SECURITY.md](SECURITY.md): security practices and how to report a problem
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## License
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Proprietary. All rights reserved. See [LICENSE](LICENSE).
