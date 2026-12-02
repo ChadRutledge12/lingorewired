@@ -151,3 +151,6 @@ create policy "own readings" on public.readings
 
 create policy "own profile" on public.profiles
   for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+-- Grammar Lab sentence cache (see 007_add_lab_sentences.sql)
+alter table public.cards add column if not exists lab_sentences jsonb;

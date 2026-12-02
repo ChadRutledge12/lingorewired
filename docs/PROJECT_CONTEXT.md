@@ -19,7 +19,7 @@ See also: [DECISIONS.md](DECISIONS.md) (why things are built this way), [AI_CONT
 ## Data model (`supabase/schema.sql`)
 
 - **decks** — `user_id`, `name`, `profile` jsonb (onboarding answers: level/goals/interests/contexts/location, captured at save time so Amplify can regenerate without re-asking). Null `profile` on decks saved before this column existed — generation falls back to a words-only prompt for those.
-- **cards** — vocabulary content (`word`, `translation`, `part_of_speech`, `example`, `example_translation`, `tier`) + full FSRS scheduling state (`due`, `stability`, `difficulty`, `elapsed_days`, `scheduled_days`, `reps`, `lapses`, `learning_steps`, `state`, `last_review`) + `related_words` jsonb (cached word-cloud cluster, generated once, reused forever).
+- **cards** — vocabulary content (`word`, `translation`, `part_of_speech`, `example`, `example_translation`, `tier`) + full FSRS scheduling state (`due`, `stability`, `difficulty`, `elapsed_days`, `scheduled_days`, `reps`, `lapses`, `learning_steps`, `state`, `last_review`) + `related_words` jsonb (cached word-cloud cluster, generated once, reused forever) + `lab_sentences` jsonb (Grammar Lab example sentences, `{ [tense]: [{ person, form, es, en }] }`, generated once per verb and tense).
 - **review_logs** — append-only history of every rating, one row per review.
 - **readings** — AI-generated short stories using a deck's vocab in context; `content` jsonb is `{ sentences: [{ es, en, targets: [{surface, gloss}] }] }`.
 - All four tables have RLS: `auth.uid() = user_id`, enforced at the DB layer as a second check behind the API route's own auth check.
@@ -33,6 +33,7 @@ See also: [DECISIONS.md](DECISIONS.md) (why things are built this way), [AI_CONT
 - **`/cloud`** — knowledge cloud: every saved word, sized/colored by 1–4 mastery (`lib/mastery.js`), plus a 4-pip mastery meter next to each word (color alone isn't an accessible signal — see DECISIONS.md). Legend chips filter; tap a word for a flashcard modal + one-card practice session.
 - **`/readings/[readingId]`** — AI story generated from a deck's due/undue vocab, extendable, target words glossed in context.
 - **`/translate/[deckId]`** — English→Spanish production practice with model answers + valid alternatives.
+- **`/lab/[deckId]`** — Grammar Lab: the deck's verbs conjugated by `lib/conjugate.js` (tense toggles, optional vos/vosotros), plus cached example sentences per tense generated on click via `/api/cards/[cardId]/lab-sentences` and checked against the engine by `lib/labSentences.js`. Linked from `/decks`, `/decks/[deckId]` and the review done screen.
 - **`/philosophy`** — mission/vision copy (user is writing final version; current file is an AI-drafted starting point).
 - **`/login`, `/reset-password`** — Supabase auth flows.
 

@@ -18,7 +18,7 @@ export default async function LabPage({ params }) {
 
   const { data: cards } = await supabase
     .from('cards')
-    .select('id, word, translation, part_of_speech')
+    .select('id, word, translation, part_of_speech, lab_sentences')
     .eq('deck_id', deckId)
     .eq('part_of_speech', 'verb')
     .order('created_at', { ascending: true })
