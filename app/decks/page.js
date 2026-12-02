@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { cookies } from 'next/headers'
-import { Plus, Flame, TrendingUp, BookOpen, Cloud, Snowflake, Settings } from 'lucide-react'
+import { Plus, Flame, TrendingUp, BookOpen, Cloud, Snowflake, Settings, FlaskConical } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import { humanInterval } from '@/lib/fsrs'
 import { computeStats, resolveTimeZone } from '@/lib/stats'
@@ -178,6 +178,11 @@ export default async function DecksPage() {
                       </Button>
                     )}
                   </div>
+                  {c.total > 0 && (
+                    <Link href={`/lab/${deck.id}`} className="mt-3 inline-flex items-center gap-1.5 self-start text-sm text-muted-foreground dark:text-white/60 hover:text-foreground dark:hover:text-white">
+                      <FlaskConical className="size-3.5" /> Practice in the Grammar Lab
+                    </Link>
+                  )}
                 </div>
               )
             })}

@@ -14,6 +14,9 @@ Durable decisions worth knowing before changing related code. Not a changelog �
 - **Manual decks and cards are fully supported alongside AI-generated ones.** Manual cards get `tier: null`; every tier badge in the UI is conditionally rendered rather than assuming a tier always exists.
 - **Mastery is never signaled by color alone.** The `/cloud` view pairs each word's mastery color with a 4-pip filled-count meter (`MasteryPips` in `CloudClient.js`). Rationale: the New/Mastered color pair (rose/emerald) is exactly the red-green colorblind confusion pair, and the previous hover-only tooltip never fired on touch, which this app is mostly used on.
 - **Generating a word set saves it as a deck immediately**, not after a separate "save" step — full deck functionality (review, amplify, etc.) is available the moment words appear. "Add more" and topic-picks extend the already-saved deck via the amplify endpoint rather than accumulating unsaved state client-side.
+- **Two spaces: the Vocabulary Incubator and the Grammar Lab.** The Incubator is everything that exists today (decks, review, cloud, readings, translate) and stays vocab-first. The Lab is a separate space that applies grammar to the words a learner already has. This resolves the earlier grammar-synthesis fork as vocab-leads-grammar, with entry driven by the learner's curiosity: links from deck pages, cards and review, never a lock that makes grammar wait on mastery. The Lab is learner-led (the learner picks the topic, e.g. toggles the preterite) rather than following a fixed grammar sequence.
+- **Conjugation is deterministic, not AI-generated** (`lib/conjugate.js`: rules plus an irregular table). LLMs get forms wrong, and a grammar tool can't. Claude generates sentences, readings and feedback; forms it produces are checked against the engine.
+- **The "you" paradigm is a per-learner setting, not a hardcoded table.** Region (prefilled from the profile's `location`, confirmed by the learner) sets the default among tú / vos / vosotros / ustedes. Vos and vosotros change verb forms, not just pronouns, and the Lab lets any learner toggle either on regardless of region.
 
 ## Architecture
 
@@ -33,4 +36,4 @@ Durable decisions worth knowing before changing related code. Not a changelog �
 
 ## Open forks — not yet decided
 
-- **Grammar-synthesis sequencing** (future course layer, see `app/philosophy/page.js`): should a grammar point be introduced *because* it shows up in the learner's current vocabulary (vocab-leads-grammar), or should vocab be pulled in as examples of a traditional grammar sequence (grammar-leads-vocab)? Flagged as a real architectural fork — surface it again before starting that build, don't default silently to either direction.
+None currently.

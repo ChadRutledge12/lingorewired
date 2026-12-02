@@ -2,7 +2,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { Loader2, Check, X, Volume2 } from 'lucide-react'
+import { Loader2, Check, X, Volume2, FlaskConical } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Progress } from '@/components/ui/progress'
@@ -242,6 +242,11 @@ export default function ReviewClient({ deckId, deckName, initialCards }) {
                 <Link href={deckId ? `/decks/${deckId}` : '/cloud'}>See updated mastery →</Link>
               </Button>
             </div>
+            {deckId && (
+              <Button asChild variant="ghost" className="w-full rounded-xl text-slate-500 dark:text-white/60 hover:text-slate-900 dark:hover:text-white dark:hover:bg-white/10">
+                <Link href={`/lab/${deckId}`}><FlaskConical className="size-4" /> Practice these words in the Grammar Lab</Link>
+              </Button>
+            )}
             <Button asChild variant="ghost" className="w-full rounded-xl text-slate-500 dark:text-white/60 hover:text-slate-900 dark:hover:text-white dark:hover:bg-white/10">
               <Link href="/decks">Back to decks</Link>
             </Button>

@@ -2,7 +2,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { ArrowLeft, Pencil, Trash2, Check, X, Loader2, Download, Sparkles, Share2, Lightbulb, Plus, BookOpen, Languages, ClipboardPaste } from 'lucide-react'
+import { ArrowLeft, Pencil, Trash2, Check, X, Loader2, Download, Sparkles, Share2, Lightbulb, Plus, BookOpen, Languages, ClipboardPaste, FlaskConical } from 'lucide-react'
 import { exportDeckPdf } from '@/lib/exportPdf'
 import { masteryOf } from '@/lib/mastery'
 import { tierInfo } from '@/lib/tier'
@@ -679,6 +679,14 @@ export default function DeckDetailClient({ deck, initialCards, dueCount, initial
             disabled={cards.length === 0}
             className="rounded-xl">
             <Link href={`/translate/${deck.id}`}><Languages className="size-3.5" /> Translate practice</Link>
+          </Button>
+          <Button
+            asChild
+            variant="outline"
+            size="sm"
+            disabled={cards.length === 0}
+            className="rounded-xl">
+            <Link href={`/lab/${deck.id}`}><FlaskConical className="size-3.5" /> Grammar Lab</Link>
           </Button>
           <Button
             variant="outline"
