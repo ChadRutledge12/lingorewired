@@ -1,10 +1,10 @@
 # LingoRewired
 
 Read before working:
-- @PROJECT_CONTEXT.md
-- @AI_RULES.md
-- @DECISIONS.md
+- @docs/PROJECT_CONTEXT.md
+- @docs/AI_RULES.md
+- @docs/DECISIONS.md
 - @BACKLOG.md
 
 All UI work must follow the design system:
-@DESIGN_SYSTEM.md
+@docs/DESIGN_SYSTEM.md
