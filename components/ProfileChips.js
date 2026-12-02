@@ -10,7 +10,7 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 // (app/HomeClient.js) and the settings page (app/settings) so the two edit
 // the same answers with the same affordances.
 
-export const chipClasses = 'h-auto rounded-full border px-4 py-2 text-sm font-medium transition data-[state=off]:border-border data-[state=off]:bg-transparent data-[state=off]:text-muted-foreground data-[state=off]:hover:bg-muted data-[state=off]:hover:text-foreground data-[state=on]:border-primary data-[state=on]:bg-primary data-[state=on]:text-primary-foreground'
+export const chipClasses = 'h-auto rounded-full border px-4 py-2 text-sm font-medium transition data-[state=off]:border-border data-[state=off]:bg-transparent data-[state=off]:text-muted-foreground data-[state=off]:hover:bg-muted data-[state=off]:hover:text-foreground data-[state=on]:border-primary data-[state=on]:bg-primary data-[state=on]:text-primary-foreground dark:data-[state=off]:border-white/25 dark:data-[state=off]:text-white/70 dark:data-[state=off]:hover:bg-white/10 dark:data-[state=off]:hover:text-white'
 
 // `descriptions` (optional) maps an option label to a short explanation shown
 // in a hover/focus tooltip — used where a chip's label alone isn't obvious to

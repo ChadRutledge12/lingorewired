@@ -9,6 +9,7 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { LogoLink } from '@/components/Logo'
 import SpeakButton from '@/components/SpeakButton'
 import SpeechSpeedToggle from '@/components/SpeechSpeedToggle'
+import VoicePicker from '@/components/VoicePicker'
 import ComprehensionQuiz from '@/components/ComprehensionQuiz'
 import { speak, stopSpeaking, pauseSpeaking, resumeSpeaking } from '@/lib/speech'
 import { canExtendReading } from '@/lib/readingGeneration'
@@ -101,10 +102,11 @@ function usePassagePlayback(fullText, voiceGender) {
 
   useEffect(() => () => stopSpeaking(), [])
 
-  const play = () => {
+  const start = (gender) => {
     setStatus('playing')
-    speak(fullText, voiceGender, { onEnd: () => setStatus('idle') })
+    speak(fullText, gender, { onEnd: () => setStatus('idle') })
   }
+  const play = () => start(voiceGender)
   const toggle = () => {
     if (status === 'playing') { pauseSpeaking(); setStatus('paused') }
     else if (status === 'paused') { resumeSpeaking(); setStatus('playing') }
@@ -117,13 +119,27 @@ function usePassagePlayback(fullText, voiceGender) {
   // someone who just asked to hear it slower wants.
   const restartIfStarted = () => { if (status !== 'idle') restart() }
 
-  return { status, toggle, restart, restartIfStarted }
+  // Same for switching voice. Takes the new gender directly because the
+  // voiceGender prop hasn't caught up yet when the picker's onChange fires.
+  const changeVoice = (gender) => { if (status !== 'idle') { stopSpeaking(); start(gender) } }
+
+  return { status, toggle, restart, restartIfStarted, changeVoice }
+}
+
+// The voice picker as it sits beside the speed toggle on both players.
+function PassageVoicePicker({ voiceGender, setVoiceGender, onChange }) {
+  return (
+    <VoicePicker
+      gender={voiceGender}
+      onChange={(g) => { setVoiceGender(g); onChange(g) }}
+    />
+  )
 }
 
 // No text shown at all — big play/pause controls so the learner practices
 // listening comprehension without reading along.
-function ListeningPlayer({ fullText, voiceGender }) {
-  const { status, toggle, restart, restartIfStarted } = usePassagePlayback(fullText, voiceGender)
+function ListeningPlayer({ fullText, voiceGender, setVoiceGender }) {
+  const { status, toggle, restart, restartIfStarted, changeVoice } = usePassagePlayback(fullText, voiceGender)
   const started = status !== 'idle'
 
   return (
@@ -152,19 +168,23 @@ function ListeningPlayer({ fullText, voiceGender }) {
       <p className="mt-4 text-sm text-muted-foreground">
         {status === 'playing' ? 'Playing… tap to pause' : status === 'paused' ? 'Paused — tap to resume' : 'Tap to listen — no text, just audio'}
       </p>
-      <SpeechSpeedToggle onChange={restartIfStarted} note className="mt-2" />
+      <div className="mt-2 flex items-center gap-1">
+        <PassageVoicePicker voiceGender={voiceGender} setVoiceGender={setVoiceGender} onChange={changeVoice} />
+        <SpeechSpeedToggle onChange={restartIfStarted} note />
+      </div>
     </div>
   )
 }
 
 // Compact read-aloud control for the Read-mode header: same play/pause/restart
 // as the listening player, sized to sit inline next to the story title.
-function ReadAloudControl({ fullText, voiceGender }) {
-  const { status, toggle, restart, restartIfStarted } = usePassagePlayback(fullText, voiceGender)
+function ReadAloudControl({ fullText, voiceGender, setVoiceGender }) {
+  const { status, toggle, restart, restartIfStarted, changeVoice } = usePassagePlayback(fullText, voiceGender)
   const started = status !== 'idle'
 
   return (
     <div className="flex shrink-0 items-center gap-0.5">
+      <PassageVoicePicker voiceGender={voiceGender} setVoiceGender={setVoiceGender} onChange={changeVoice} />
       <SpeechSpeedToggle onChange={restartIfStarted} />
       <Button
         type="button"
@@ -192,7 +212,7 @@ function ReadAloudControl({ fullText, voiceGender }) {
 
 export default function ReadingClient({ reading, deckName }) {
   const router = useRouter()
-  const { gender: voiceGender } = useVoiceGender()
+  const { gender: voiceGender, setGender: setVoiceGender } = useVoiceGender()
   const [mode, setMode] = useState('tap') // 'tap' = per-sentence on demand, 'always' = show all
   const [viewMode, setViewMode] = useState('read') // 'read' | 'listen'
   const [transcriptRevealed, setTranscriptRevealed] = useState(false)
@@ -252,7 +272,7 @@ export default function ReadingClient({ reading, deckName }) {
               <h1 className="text-2xl font-semibold text-foreground">{reading.title}</h1>
             </div>
             {viewMode === 'read' && (
-              <ReadAloudControl fullText={fullText} voiceGender={voiceGender} />
+              <ReadAloudControl fullText={fullText} voiceGender={voiceGender} setVoiceGender={setVoiceGender} />
             )}
           </div>
 
@@ -279,7 +299,7 @@ export default function ReadingClient({ reading, deckName }) {
               </div>
             </>
           ) : (
-            <ListeningPlayer fullText={fullText} voiceGender={voiceGender} />
+            <ListeningPlayer fullText={fullText} voiceGender={voiceGender} setVoiceGender={setVoiceGender} />
           )}
 
           {comprehension?.questions?.length > 0 && (

@@ -23,9 +23,9 @@ import {
 
 function Section({ title, hint, children }) {
   return (
-    <section className="border-t border-border py-6 first:border-t-0 first:pt-0">
-      <h2 className="mb-1 text-base font-semibold text-foreground">{title}</h2>
-      {hint && <p className="mb-4 text-sm text-muted-foreground">{hint}</p>}
+    <section className="border-t border-border dark:border-white/10 py-6 first:border-t-0 first:pt-0">
+      <h2 className="mb-1 text-base font-semibold text-foreground dark:text-white">{title}</h2>
+      {hint && <p className="mb-4 text-sm text-muted-foreground dark:text-white/50">{hint}</p>}
       {children}
     </section>
   )
@@ -39,6 +39,9 @@ export default function SettingsClient({ user, profile }) {
   // Compared against the current answers to drive the dirty state, and reset
   // on a successful save so "Saved" doesn't linger over fresh edits.
   const [saved, setSaved] = useState(() => JSON.stringify({ ...EMPTY_PROFILE, ...(profile || {}) }))
+  // The pill reports a save that happened in this session. Without this it
+  // would show on first load, since a freshly-loaded form isn't dirty either.
+  const [savedOnce, setSavedOnce] = useState(false)
 
   const dirty = JSON.stringify(answers) !== saved
 
@@ -69,6 +72,7 @@ export default function SettingsClient({ user, profile }) {
       const stored = { ...EMPTY_PROFILE, ...data.profile }
       setAnswers(stored)
       setSaved(JSON.stringify(stored))
+      setSavedOnce(true)
     } catch (err) {
       setError(err.message || 'Failed to save your profile')
     } finally {
@@ -77,23 +81,23 @@ export default function SettingsClient({ user, profile }) {
   }
 
   return (
-    <div className="min-h-screen bg-muted/40 p-4 sm:p-6">
+    <div className="min-h-screen bg-muted/40 dark:bg-background p-4 sm:p-6">
       <div className="mx-auto w-full max-w-2xl">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <LogoLink />
           <div className="flex items-center gap-2">
-            <Link href="/decks" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+            <Link href="/decks" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground dark:text-white/60 dark:hover:text-white">
               <ArrowLeft className="size-3.5" /> Back to decks
             </Link>
             <ThemeToggle />
           </div>
         </div>
 
-        <div className="rounded-2xl bg-card ring-1 ring-foreground/10 p-6 sm:p-8">
+        <div className="rounded-2xl bg-card ring-1 ring-foreground/10 dark:bg-white/10 dark:ring-white/20 p-6 sm:p-8">
           <div className="mb-6">
-            <h1 className="text-2xl font-semibold text-foreground">Your learning profile</h1>
-            <p className="mt-1 text-sm text-muted-foreground">{user.email}</p>
-            <p className="mt-3 text-sm text-muted-foreground">
+            <h1 className="text-2xl font-semibold text-foreground dark:text-white">Your learning profile</h1>
+            <p className="mt-1 text-sm text-muted-foreground dark:text-white/50">{user.email}</p>
+            <p className="mt-3 text-sm text-muted-foreground dark:text-white/50">
               These answers shape every word set, reading, and topic suggestion the app generates for you.
               Changes apply to new material — decks you&apos;ve already made keep the words they have.
             </p>
@@ -161,7 +165,7 @@ export default function SettingsClient({ user, profile }) {
             />
             {/* Tooltips never fire on touch, and this app is phone-first — so
                 the explanation is also stated plainly. */}
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs text-muted-foreground dark:text-white/50">
               Not sure? tú is casual (friends, family); usted is polite (strangers, work).
             </p>
           </Section>
@@ -174,26 +178,26 @@ export default function SettingsClient({ user, profile }) {
               maxLength={NOTES_MAX}
               onChange={e => setAnswers(prev => ({ ...prev, notes: e.target.value }))}
               placeholder="e.g. I'm moving to Valencia in March — focus on renting a flat, utilities, and paperwork. I already know food vocabulary well. Please avoid slang."
-              className="min-h-28 rounded-xl"
+              className="min-h-28 rounded-xl dark:bg-white/5 dark:border-white/20 dark:placeholder:text-white/40"
             />
-            <p className="mt-2 text-xs text-muted-foreground">
+            <p className="mt-2 text-xs text-muted-foreground dark:text-white/50">
               {answers.notes.length} / {NOTES_MAX}
             </p>
           </Section>
 
           {error && (
-            <Alert variant="destructive" className="mb-4">
+            <Alert variant="destructive" className="mb-4 dark:bg-transparent dark:border dark:border-destructive/50">
               <AlertDescription>{error}</AlertDescription>
             </Alert>
           )}
 
-          <div className="flex items-center gap-3 border-t border-border pt-6">
+          <div className="flex items-center gap-3 border-t border-border dark:border-white/10 pt-6">
             <Button onClick={save} disabled={saving || !dirty} className="rounded-xl">
               {saving && <Loader2 className="size-4 animate-spin" />}
               {saving ? 'Saving...' : 'Save changes'}
             </Button>
-            {!dirty && !saving && (
-              <span className="inline-flex items-center gap-1 text-sm text-muted-foreground">
+            {savedOnce && !dirty && !saving && (
+              <span className="inline-flex items-center gap-1 text-sm text-muted-foreground dark:text-white/50">
                 <Check className="size-3.5" /> Saved
               </span>
             )}
