@@ -75,8 +75,8 @@ export default async function DecksPage() {
         <div className="mb-6 flex items-center justify-between">
           <Link href="/" className="inline-flex items-center gap-3" role="img" aria-label="LingoRewired">
             <LogoMark className="size-10 sm:size-14" />
-            <span className="font-display text-xl sm:text-3xl font-semibold tracking-tight leading-none" aria-hidden="true">
-              <span className="text-foreground dark:text-white">Lingo</span><span style={{ color: BRAND_RED }}>Rewired</span>
+            <span className="text-xl sm:text-3xl tracking-tight leading-none" aria-hidden="true">
+              <span className="text-foreground dark:text-white">Lingo</span><span className="font-bold uppercase" style={{ color: BRAND_RED }}>Rewired</span>
             </span>
           </Link>
           <ThemeToggle />
