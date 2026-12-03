@@ -617,7 +617,7 @@ export default function DeckDetailClient({ deck, initialCards, dueCount, initial
   }
 
   return (
-    <div className="min-h-screen bg-muted/40 dark:bg-[#0f1442] p-4 sm:p-6">
+    <div className="min-h-screen bg-muted/40 dark:bg-background p-4 sm:p-6">
       <div className="mx-auto w-full max-w-2xl">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <LogoLink />

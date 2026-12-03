@@ -69,7 +69,7 @@ export default async function DecksPage() {
   const totalDue = Object.values(counts).reduce((sum, c) => sum + c.due, 0)
 
   return (
-    <div className="min-h-screen bg-muted/40 dark:bg-[#0f1442] p-4 sm:p-6">
+    <div className="min-h-screen bg-muted/40 dark:bg-background p-4 sm:p-6">
       <TimezoneSync />
       <div className="mx-auto w-full max-w-2xl">
         <div className="mb-6 flex items-center justify-between">

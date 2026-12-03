@@ -390,7 +390,7 @@ export default function Home({ user, lastProfile, startNew = false }) {
 
   if (isLanding) {
     return (
-      <div className="min-h-screen flex flex-col bg-white dark:bg-[#0f1442]">
+      <div className="min-h-screen flex flex-col bg-white dark:bg-background">
         <div className="px-6 sm:px-10 py-6 flex flex-wrap items-center justify-between gap-y-2">
           <div className="flex items-center gap-3" role="img" aria-label="LingoRewired">
             <LogoMark className="size-10 sm:size-14" />
@@ -429,7 +429,7 @@ export default function Home({ user, lastProfile, startNew = false }) {
                   type="button"
                   onClick={() => setSurvivalPicker(true)}
                   className="w-full text-center text-lg text-muted-foreground hover:text-foreground dark:text-white/60 dark:hover:text-white/90">
-                  Don&apos;t know where to start? Try a <span className="font-semibold text-primary dark:text-[#A5B4FC]">survival guide</span> →
+                  Don&apos;t know where to start? Try a <span className="font-semibold text-primary">survival guide</span> →
                 </button>
               </>
             ) : (
@@ -441,7 +441,7 @@ export default function Home({ user, lastProfile, startNew = false }) {
                 </Button>
                 <p className="text-base text-muted-foreground dark:text-white/60 text-center">
                   Already have an account?{' '}
-                  <Link href="/login?next=/" className="font-medium text-primary hover:underline dark:text-[#A5B4FC]">Log in</Link>
+                  <Link href="/login?next=/" className="font-medium text-primary hover:underline">Log in</Link>
                 </p>
                 <p className="mt-7 text-center text-sm text-muted-foreground/70 dark:text-white/40">
                   <Link href="/philosophy" className="hover:text-foreground dark:hover:text-white/70">Why LingoRewired? →</Link>
@@ -455,7 +455,7 @@ export default function Home({ user, lastProfile, startNew = false }) {
   }
 
   return (
-    <div className={`min-h-screen flex items-center justify-center bg-muted/40 p-4 sm:p-6 ${step === 8 ? 'dark:bg-[#0f1442]' : ''}`}>
+    <div className={`min-h-screen flex items-center justify-center bg-muted/40 p-4 sm:p-6 ${step === 8 ? 'dark:bg-background' : ''}`}>
       <div className={`rounded-2xl p-6 sm:p-8 w-full transition-[max-width] ${step === 8 ? 'bg-card text-card-foreground shadow-sm ring-1 ring-foreground/10 dark:bg-transparent dark:text-white dark:shadow-none dark:ring-0 dark:rounded-none dark:p-0' : 'bg-card text-card-foreground shadow-sm ring-1 ring-foreground/10'} ${step === 8 && viewMode === 'list' ? 'max-w-2xl' : 'max-w-md'}`}>
 
         {calibrating ? (
@@ -686,7 +686,7 @@ export default function Home({ user, lastProfile, startNew = false }) {
           <div>
             <div className="flex items-center justify-between mb-1">
               <h2 className="text-xl font-semibold text-foreground dark:text-white">Your vocabulary set</h2>
-              <Link href="/decks" className="text-sm font-medium text-primary dark:text-[#A5B4FC] hover:underline shrink-0">My decks →</Link>
+              <Link href="/decks" className="text-sm font-medium text-primary hover:underline shrink-0">My decks →</Link>
             </div>
             <p className="text-muted-foreground dark:text-white/60 text-sm mb-4">Personalised for you — start learning.</p>
             <div className="flex flex-col sm:flex-row gap-2 mb-4">
@@ -721,7 +721,7 @@ export default function Home({ user, lastProfile, startNew = false }) {
                 <Alert className="dark:bg-transparent dark:border dark:border-white/15">
                   <AlertDescription className="flex items-center justify-between gap-2 dark:text-white/70">
                     <span>Saved to your decks.</span>
-                    <Link href={`/review/${savedDeckId}`} className="font-medium text-primary dark:text-[#A5B4FC] hover:underline shrink-0">Review now →</Link>
+                    <Link href={`/review/${savedDeckId}`} className="font-medium text-primary hover:underline shrink-0">Review now →</Link>
                   </AlertDescription>
                 </Alert>
               ) : saveError ? (
@@ -767,7 +767,7 @@ export default function Home({ user, lastProfile, startNew = false }) {
               <div className="mx-auto max-w-md">
                 {cardIndex >= activeOrder.length ? (
                 <div className="text-center py-4">
-                  <PartyPopper className="mx-auto mb-2 size-10 text-primary dark:text-[#A5B4FC]" />
+                  <PartyPopper className="mx-auto mb-2 size-10 text-primary" />
                   <h3 className="text-lg font-semibold text-foreground dark:text-white mb-1">Batch complete!</h3>
                   <p className="text-muted-foreground dark:text-white/60 text-sm mb-6">You reviewed all {activeOrder.length} words.</p>
                   <div className="flex flex-col sm:flex-row gap-2 mb-2">
@@ -873,7 +873,7 @@ export default function Home({ user, lastProfile, startNew = false }) {
                       variant="ghost"
                       size="sm"
                       onClick={() => { setCardFlipped(false); setCardIndex(i => Math.min(i + 1, activeOrder.length)) }}
-                      className="text-primary hover:text-primary dark:text-[#A5B4FC] dark:hover:text-[#A5B4FC] dark:hover:bg-white/10">
+                      className="text-primary hover:text-primary dark:hover:bg-white/10">
                       Next →
                     </Button>
                   </div>

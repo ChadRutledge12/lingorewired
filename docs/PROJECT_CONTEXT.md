@@ -11,7 +11,7 @@ See also: [DECISIONS.md](DECISIONS.md) (why things are built this way), [AI_CONT
 - Supabase: Postgres + auth (email/password) + Row-Level Security
 - `ts-fsrs` 5.4.1 for spaced-repetition scheduling
 - Anthropic API (raw `fetch`, not the SDK — see AI_CONTEXT.md) for all generation
-- Browser Web Speech API for TTS (known liability — see Known limitations)
+- OpenAI `gpt-4o-mini-tts` for pronunciation audio (`lib/tts.js`, `/api/tts`), cached in a private Supabase storage bucket; browser Web Speech API as the fallback (LR-13)
 - jsPDF for deck export
 - Deployed on Vercel (Hobby tier, deliberate — not yet monetized) at lingorewired.vercel.app; repo at github.com/ChadRutledge12/lingorewired
 - Transactional email via Resend SMTP (custom domain `send.spanishrewired.com`) wired into Supabase Auth — do not touch root-domain MX/SPF records, they run separate email forwarding
@@ -40,11 +40,10 @@ See also: [DECISIONS.md](DECISIONS.md) (why things are built this way), [AI_CONT
 
 ## Known limitations (current, not tracked as bugs to fix opportunistically)
 
-- `lib/stats.js` streak is computed in UTC calendar days, not the learner's local timezone.
 - `lib/normalizeWord.js` strips diminutive suffixes before plural suffixes — can over-strip (e.g. "casita" → "ca" instead of matching "casa").
 - `lib/clozeBlank.js` can't locate irregular/stem-changing conjugated verbs in example sentences (e.g. "jugar" → "juegan"); falls back to a translation prompt rather than guessing wrong.
 - All review modes share one FSRS difficulty/stability per card, even though recognition/production/listening/contextual recall are different skills.
-- Browser Web Speech API TTS quality varies by device/browser — flagged as a future liability, not yet replaced.
+- Neural audio is untested on iPhone Safari (LR-38); if autoplay is blocked there it falls back to the browser voice.
 - Decks saved before the `profile` column existed have no stored profile (by design, not a bug — Amplify/suggest-topics fall back to words-only prompts).
 
 ## Dev environment gotcha

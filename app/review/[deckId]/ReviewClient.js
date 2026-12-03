@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge'
 import { Progress } from '@/components/ui/progress'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover'
 import { Input } from '@/components/ui/input'
 import SpeakButton from '@/components/SpeakButton'
 import VoicePicker from '@/components/VoicePicker'
@@ -39,6 +40,51 @@ function smartModeFor(card) {
   if (level <= 2) return 'flip'
   if (level === 3) return buildCloze(card.example, card.word) ? 'cloze' : 'type'
   return 'type'
+}
+
+// Why Smart picked this card's exercise, in the learner's terms (LR-39).
+// Without it the exercise changing from card to card reads as random.
+function smartReasonFor(card, exercise) {
+  const { label } = masteryOf(card)
+  if (exercise === 'flip') return `${label} word, so you only need to recognize it for now.`
+  if (exercise === 'cloze') return 'Familiar word, so now you fill it into a sentence.'
+  if (masteryOf(card).level === 3) return 'Familiar word, so now you type it from its meaning.'
+  return 'Mastered word, so you produce it from memory.'
+}
+
+// The whole ladder, behind a tap rather than a hover: the app is phone-first
+// and tooltips never fire on touch.
+function SmartModeExplainer() {
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          className="font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+          How Smart works
+        </button>
+      </PopoverTrigger>
+      <PopoverContent align="start" collisionPadding={16} className="w-80 max-w-(--radix-popover-content-available-width) p-4">
+        <p className="text-sm font-semibold text-foreground">How Smart mode works</p>
+        <p className="text-sm text-muted-foreground">
+          Smart picks the exercise for each card from how well you know the word, so
+          you&apos;re never asked to produce a word before you can recognize it.
+        </p>
+        <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-2 text-sm">
+          <dt className="font-medium text-foreground">New, Learning</dt>
+          <dd className="text-muted-foreground">Recognize: see the word, recall its meaning.</dd>
+          <dt className="font-medium text-foreground">Familiar</dt>
+          <dd className="text-muted-foreground">Fill in: type it into a sentence (or from its meaning).</dd>
+          <dt className="font-medium text-foreground">Mastered</dt>
+          <dd className="text-muted-foreground">Produce: type it from memory, no hints.</dd>
+        </dl>
+        <p className="text-sm text-muted-foreground">
+          Words move up as you rate them Good or Easy. Pick another tab to use one
+          exercise for every card.
+        </p>
+      </PopoverContent>
+    </Popover>
+  )
 }
 
 function RatingButtons({ intervals, submitting, onRate }) {
@@ -210,7 +256,7 @@ export default function ReviewClient({ deckId, deckName, initialCards }) {
   }, [activeMode, current, checked])
 
   return (
-    <div className="min-h-screen flex flex-col bg-muted/40 dark:bg-[#0f1442] p-4 sm:p-6">
+    <div className="min-h-screen flex flex-col bg-muted/40 dark:bg-background p-4 sm:p-6">
       <LogoLink className="mb-4" />
       <div className="flex-1 flex items-center justify-center">
         <div className="bg-slate-100 dark:bg-transparent text-slate-900 dark:text-white rounded-2xl dark:rounded-none shadow-sm dark:shadow-none ring-1 ring-slate-900/10 dark:ring-0 p-6 sm:p-8 w-full max-w-md">
@@ -263,14 +309,15 @@ export default function ReviewClient({ deckId, deckName, initialCards }) {
               </TabsList>
             </Tabs>
 
-            <div className="mb-4 flex items-center gap-2">
-              <Progress value={(index / cards.length) * 100} className="flex-1 dark:bg-white/10" />
-              {mode === 'smart' && (
-                <span className="shrink-0 rounded-full bg-primary/10 dark:bg-white/15 px-2 py-0.5 text-[11px] font-medium text-primary dark:text-white">
-                  {SMART_LABELS[activeMode]}
-                </span>
-              )}
-            </div>
+            <Progress value={(index / cards.length) * 100} className="mb-4 dark:bg-white/10" />
+
+            {mode === 'smart' && (
+              <p className="mb-4 text-sm text-muted-foreground dark:text-white/70">
+                <span className="font-medium text-foreground dark:text-white">{SMART_LABELS[activeMode]}.</span>{' '}
+                {smartReasonFor(current, activeMode)}{' '}
+                <SmartModeExplainer />
+              </p>
+            )}
 
             {activeMode === 'flip' ? (
               <div key={current.id} className="flashcard-scene card-enter h-64 mb-4">
