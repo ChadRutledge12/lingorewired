@@ -7,14 +7,9 @@ import { LogoLink } from '@/components/Logo'
 import { Button } from '@/components/ui/button'
 import { conjugate, personsFor, PERSON_LABELS, TENSES } from '@/lib/conjugate'
 import { splitAtForm } from '@/lib/labSentences'
+import { TENSE_INFO, TENSE_GROUPS } from '@/lib/grammarGuide'
 
-const TENSE_LABELS = {
-  present: 'Present',
-  preterite: 'Preterite',
-  imperfect: 'Imperfect',
-  future: 'Future',
-  conditional: 'Conditional',
-}
+const label = (t) => TENSE_INFO[t].label
 
 function Toggle({ pressed, onClick, children }) {
   return (
@@ -31,37 +26,32 @@ function Toggle({ pressed, onClick, children }) {
 }
 
 function Sentences({ tense, sentences, persons }) {
-  const shown = sentences.filter((x) => persons.includes(x.person))
   return (
-    <div className="mt-4">
-      <h3 className="mb-1 text-xs uppercase tracking-wider text-muted-foreground">{TENSE_LABELS[tense]}</h3>
-      <ul>
-        {shown.map((x) => {
-          const parts = splitAtForm(x.es, x.form)
-          return (
-            <li key={x.person} className="border-t border-border py-2 first:border-t-0">
-              <p className="text-foreground">
-                {parts ? (
-                  <>
-                    {parts[0]}
-                    <strong className="font-semibold">{parts[1]}</strong>
-                    {parts[2]}
-                  </>
-                ) : (
-                  x.es
-                )}
-              </p>
-              <p className="text-sm text-muted-foreground">{x.en}</p>
-            </li>
-          )
-        })}
-      </ul>
-    </div>
+    <ul>
+      {sentences.map((x) => {
+        const parts = splitAtForm(x.es, x.form)
+        return (
+          <li key={x.person} className="border-t border-border py-2 first:border-t-0">
+            <p className="text-foreground">
+              {parts ? (
+                <>
+                  {parts[0]}
+                  <strong className="font-semibold">{parts[1]}</strong>
+                  {parts[2]}
+                </>
+              ) : (
+                x.es
+              )}
+            </p>
+            <p className="text-sm text-muted-foreground">{x.en}</p>
+          </li>
+        )
+      })}
+    </ul>
   )
 }
 
 function VerbTable({ verb, tenses, persons, sentences, status, onLoad }) {
-  const missing = tenses.filter((t) => !sentences?.[t]?.length)
   return (
     <section className="py-6 border-t border-border">
       <div className="mb-3 flex flex-wrap items-baseline gap-x-3">
@@ -74,7 +64,7 @@ function VerbTable({ verb, tenses, persons, sentences, status, onLoad }) {
             <tr className="text-left text-xs uppercase tracking-wider text-muted-foreground">
               <th scope="col" className="py-2 pr-4 font-medium"><span className="sr-only">Person</span></th>
               {tenses.map((t) => (
-                <th key={t} scope="col" className="py-2 pr-4 font-medium">{TENSE_LABELS[t]}</th>
+                <th key={t} scope="col" className="py-2 pr-4 font-medium whitespace-nowrap">{label(t)}</th>
               ))}
             </tr>
           </thead>
@@ -95,25 +85,36 @@ function VerbTable({ verb, tenses, persons, sentences, status, onLoad }) {
         </table>
       </div>
 
-      {tenses.map((t) =>
-        sentences?.[t]?.length ? <Sentences key={t} tense={t} sentences={sentences[t]} persons={persons} /> : null,
-      )}
-
-      {missing.length > 0 && (
-        <div className="mt-4">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={status.loading}
-            onClick={() => onLoad(verb, missing)}
-            className="rounded-md">
-            {status.loading && <Loader2 className="size-3.5 animate-spin" />}
-            {status.loading ? 'Writing sentences…' : `Show ${verb.word} in a sentence`}
-          </Button>
-          {status.error && <p className="mt-2 text-sm text-destructive">{status.error}</p>}
-        </div>
-      )}
+      {tenses.map((t) => {
+        const have = (sentences?.[t] || []).filter((x) => persons.includes(x.person))
+        const complete = persons.every((p) => have.some((x) => x.person === p))
+        const st = status[t] || {}
+        return (
+          <div key={t} className="mt-4">
+            <h3 className="mb-1 text-xs uppercase tracking-wider text-muted-foreground">{label(t)}</h3>
+            {have.length > 0 && <Sentences tense={t} sentences={have} persons={persons} />}
+            {!complete && (
+              <div className={have.length ? 'mt-2' : ''}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={st.loading}
+                  onClick={() => onLoad(verb, t)}
+                  className="rounded-md">
+                  {st.loading && <Loader2 className="size-3.5 animate-spin" />}
+                  {st.loading
+                    ? 'Writing sentences…'
+                    : have.length
+                      ? 'Add sentences for the other persons'
+                      : `Show ${verb.word} in a sentence`}
+                </Button>
+                {st.error && <p className="mt-2 text-sm text-destructive">{st.error}</p>}
+              </div>
+            )}
+          </div>
+        )
+      })}
     </section>
   )
 }
@@ -127,40 +128,33 @@ export default function LabClient({ deckId, deckName, verbs }) {
     Object.fromEntries(verbs.map((v) => [v.id, v.lab_sentences || {}])),
   )
   const [status, setStatus] = useState({})
+  const persons = personsFor({ vos, vosotros })
 
-  const loadSentences = async (verb, missing) => {
-    setStatus((cur) => ({ ...cur, [verb.id]: { loading: true } }))
-    const results = await Promise.all(
-      missing.map(async (tense) => {
-        try {
-          const res = await fetch(`/api/cards/${verb.id}/lab-sentences`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ tense }),
-          })
-          const data = await res.json().catch(() => ({}))
-          if (!res.ok) return { tense, error: data.error || 'Something went wrong' }
-          return { tense, sentences: data.sentences }
-        } catch {
-          return { tense, error: 'Could not reach the server. Check your connection and try again.' }
-        }
-      }),
-    )
-    setSentences((cur) => ({
-      ...cur,
-      [verb.id]: {
-        ...cur[verb.id],
-        ...Object.fromEntries(results.filter((r) => r.sentences).map((r) => [r.tense, r.sentences])),
-      },
-    }))
-    setStatus((cur) => ({ ...cur, [verb.id]: { error: results.find((r) => r.error)?.error } }))
+  const loadSentences = async (verb, tense) => {
+    const setTenseStatus = (value) =>
+      setStatus((cur) => ({ ...cur, [verb.id]: { ...cur[verb.id], [tense]: value } }))
+    setTenseStatus({ loading: true })
+    try {
+      const res = await fetch(`/api/cards/${verb.id}/lab-sentences`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ tense, persons }),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) {
+        setTenseStatus({ error: data.error || 'Something went wrong' })
+        return
+      }
+      setSentences((cur) => ({ ...cur, [verb.id]: { ...cur[verb.id], [tense]: data.sentences } }))
+      setTenseStatus({})
+    } catch {
+      setTenseStatus({ error: 'Could not reach the server. Check your connection and try again.' })
+    }
   }
 
   // Keep tense columns in canonical order regardless of click order.
   const toggleTense = (t) =>
     setTenses((cur) => (cur.includes(t) ? cur.filter((x) => x !== t) : TENSES.filter((x) => x === t || cur.includes(x))))
-
-  const persons = personsFor({ vos, vosotros })
 
   return (
     <div className="min-h-screen bg-background text-foreground p-4 sm:p-6">
@@ -173,18 +167,33 @@ export default function LabClient({ deckId, deckName, verbs }) {
         </div>
 
         <h1 className="text-2xl font-semibold">Grammar Lab</h1>
-        <p className="mb-6 text-sm text-muted-foreground">
+        <p className="mb-2 text-sm text-muted-foreground">
           The verbs in {deckName}, conjugated. Pick the tenses you want to see.
         </p>
+        <Link href={`/lab/guide?deck=${deckId}`} className="mb-6 inline-block text-sm text-primary underline-offset-4 hover:underline">
+          Read the grammar guide
+        </Link>
 
-        <div className="mb-2 text-xs uppercase tracking-wider text-muted-foreground">Tenses</div>
-        <div className="mb-4 flex flex-wrap gap-2">
-          {TENSES.map((t) => (
-            <Toggle key={t} pressed={tenses.includes(t)} onClick={() => toggleTense(t)}>
-              {TENSE_LABELS[t]}
-            </Toggle>
-          ))}
-        </div>
+        {TENSE_GROUPS.map((g) => (
+          <div key={g.label} className="mb-4">
+            <div className="mb-2 text-xs uppercase tracking-wider text-muted-foreground">{g.label}</div>
+            <div className="flex flex-wrap gap-x-3 gap-y-3">
+              {g.tenses.map((t) => (
+                <div key={t} className="flex flex-col items-start gap-1">
+                  <Toggle pressed={tenses.includes(t)} onClick={() => toggleTense(t)}>
+                    {label(t)}
+                  </Toggle>
+                  <Link
+                    href={`/lab/guide/${t}?deck=${deckId}`}
+                    aria-label={`Grammar guide: ${label(t)}`}
+                    className="px-1 text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+                    Guide
+                  </Link>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
 
         <div className="mb-2 text-xs uppercase tracking-wider text-muted-foreground">Also show</div>
         <div className="mb-6 flex flex-wrap gap-2">
