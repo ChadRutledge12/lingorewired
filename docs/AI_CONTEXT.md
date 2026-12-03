@@ -24,7 +24,7 @@ Prompt-building is factored out of route handlers into dedicated `lib/*Generatio
 
 - `buildProfilePrompt` interpolates the learner's `level`, `goals`, `interests`, `contexts`, `location` directly into the prompt, plus `dialectGuidance(location)` which turns a chosen country/region into an explicit lexis/grammar instruction (Peninsular vs. Mexican vs. Rioplatense vs. Colombian vs. generic Latin American) so word choice matches the dialect the learner actually asked for.
 - Word sets are weighted ~60% "personal" (tied to the learner's own life) / 40% "essential" (high-frequency, but chosen to glue the personal words into sentences) — see `TIER_GUIDANCE` in `wordGeneration.js`. `lib/tier.js` collapses this plus a legacy 3-tier scheme (`universal`/`environment`/`domain`) down to the two learner-facing labels.
-- `existingWords` is always passed to generation prompts (current deck + any calibration-known words) so the model doesn't re-teach what the learner already has.
+- `existingWords` is always passed to generation prompts (the current deck) so the model doesn't re-teach what the learner already has.
 
 ## Reliability backstops
 
@@ -32,7 +32,6 @@ LLMs are unreliable at negative instructions ("don't suggest X"), so don't rely 
 
 - `dedupeSuggestions()` in `wordGeneration.js` — deterministic stem-based filter that drops any topic suggestion overlapping an existing word, applied *after* the Claude call.
 - `lib/clozeBlank.js` — deterministic word-location logic (not AI) for building fill-in-the-blank prompts from example sentences; returns `null` on low-confidence matches rather than guessing.
-- `lib/calibrationWords.js` — the placement test is a **fixed, hand-curated word list**, deliberately *not* AI-generated per session, so it's a consistent measuring stick (see DECISIONS.md).
 
 ## Caching pattern
 

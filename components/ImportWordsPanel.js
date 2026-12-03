@@ -1,6 +1,6 @@
 'use client'
 import { useState } from 'react'
-import { Loader2, Sparkles, X, Plus, RotateCcw } from 'lucide-react'
+import { Loader2, Sparkles, X, Plus, RotateCcw, FileUp } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { parseWordList } from '@/lib/parseWordList'
 
@@ -82,16 +82,14 @@ export default function ImportWordsPanel({ deckId, onAdded, onClose, initialMode
     setStage('review')
   }
 
-  const submit = async () => {
-    const isText = mode === 'text'
-    if (isText ? !passageReady : parsed.length === 0 || tooMany) return
+  const run = async (isText, payload) => {
     setLoading(true)
     setError('')
     try {
       const res = await fetch(`/api/decks/${deckId}/${isText ? 'extract' : 'enrich'}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(isText ? { text: passage } : { words: parsed }),
+        body: JSON.stringify(isText ? { text: payload } : { words: payload }),
       })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || 'Failed to read that')
@@ -99,6 +97,35 @@ export default function ImportWordsPanel({ deckId, onAdded, onClose, initialMode
     } catch (err) {
       setError(err.message || 'Failed to read that')
     } finally {
+      setLoading(false)
+    }
+  }
+
+  const submit = () => {
+    const isText = mode === 'text'
+    if (isText ? !passageReady : parsed.length === 0 || tooMany) return
+    return run(isText, isText ? passage : parsed)
+  }
+
+  // Picking a PDF reads it and goes straight on to find the words, so there is
+  // no second click. The learner still reviews the result before anything is
+  // saved, which is what keeps ambiguous words from being picked silently.
+  const onPdf = async (e) => {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    setLoading(true)
+    setError('')
+    try {
+      const form = new FormData()
+      form.append('file', file)
+      const res = await fetch('/api/pdf-text', { method: 'POST', body: form })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) throw new Error(data.error || 'Could not read that PDF')
+      setPassage(data.text)
+      await run(true, data.text)
+    } catch (err) {
+      setError(err.message || 'Could not read that PDF')
       setLoading(false)
     }
   }
@@ -185,6 +212,16 @@ export default function ImportWordsPanel({ deckId, onAdded, onClose, initialMode
               <p className="mt-1 text-xs text-muted-foreground">
                 Spanish text. Proper nouns, numbers, and words already in this deck are left out.
               </p>
+              <div className="mt-3">
+                <label
+                  className={`inline-flex cursor-pointer items-center gap-2 rounded-lg border border-border px-3 py-1.5 text-sm hover:bg-muted focus-within:ring-2 focus-within:ring-primary ${loading ? 'pointer-events-none opacity-50' : ''}`}>
+                  <FileUp className="size-3.5" /> Upload a PDF
+                  <input type="file" accept="application/pdf,.pdf" onChange={onPdf} disabled={loading} className="sr-only" />
+                </label>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Up to 5 MB and the first 10 pages. We pick the 30 most useful words, then you review them before they are added.
+                </p>
+              </div>
             </>
           ) : (
             <>
@@ -204,7 +241,7 @@ export default function ImportWordsPanel({ deckId, onAdded, onClose, initialMode
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <Button
               size="sm"
-              onClick={submit}
+              onClick={() => submit()}
               disabled={loading || (mode === 'text' ? !passageReady : parsed.length === 0 || tooMany)}
               className="rounded-lg">
               {loading ? <Loader2 className="size-3.5 animate-spin" /> : <Sparkles className="size-3.5" />}

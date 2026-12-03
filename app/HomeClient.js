@@ -21,7 +21,6 @@ import SuggestionsList from '@/components/SuggestionsList'
 import { LogoMark, RED as BRAND_RED } from '@/components/Logo'
 import ThemeToggle from '@/components/ThemeToggle'
 import GenerationProgress from '@/components/GenerationProgress'
-import Calibration from '@/components/Calibration'
 import SurvivalGuidePicker from '@/components/SurvivalGuidePicker'
 import { useVoiceGender } from '@/lib/useVoiceGender'
 import { SURVIVAL_GUIDES } from '@/lib/survivalGuides'
@@ -71,11 +70,6 @@ export default function Home({ user, lastProfile, startNew = false }) {
   // return straight to the summary instead of marching through every step.
   const [editReturn, setEditReturn] = useState(false)
   const [focusTopic, setFocusTopic] = useState('')
-  // Placement calibration (shown once before the first generation). `knownWords`
-  // are the words the learner tapped as already-known — fed to the generator as
-  // existing words so it doesn't waste the set re-teaching them.
-  const [calibrating, setCalibrating] = useState(false)
-  const [knownWords, setKnownWords] = useState([])
   // Premade "survival guide" decks (situation picker) for a time-pressed
   // learner — instant, static A0–A1 word lists, no questionnaire or AI call.
   const [survivalPicker, setSurvivalPicker] = useState(false)
@@ -146,13 +140,12 @@ export default function Home({ user, lastProfile, startNew = false }) {
   }
 
   // Instantly saves a premade survival-guide deck — no questionnaire, no
-  // calibration, no generation call. `answers` gets set to a minimal profile
+  // generation call. `answers` gets set to a minimal profile
   // so the existing createDeck/defaultDeckNameFor/addMoreWords (amplify)
   // plumbing all keep working exactly as they do for an AI-generated set.
   const startSurvivalGuide = (guide) => {
     const profile = { ...EMPTY_ANSWERS, level: 'Complete beginner', interests: [guide.title] }
     setAnswers(profile)
-    setKnownWords([])
     setSurvivalPicker(false)
     setWords(guide.words)
     setViewMode('list')
@@ -185,39 +178,13 @@ export default function Home({ user, lastProfile, startNew = false }) {
     setFocusTopic('')
   }
 
-  // Initial generation goes through a quick placement step first. "Add more"
-  // and topic picks (already-generated set) skip this and call generateWords
-  // directly, so calibration only fronts the very first set.
-  const beginCalibration = () => {
-    setError('')
-    setCalibrating(true)
-  }
-
-  const handleCalibrationComplete = ({ level, knownWords: known }) => {
-    // Persist the calibrated level onto the profile so the summary — and the
-    // saved deck.profile — reflect it, then generate with the known words fed in.
-    const updated = { ...answers, level }
-    setAnswers(updated)
-    setKnownWords(known)
-    setCalibrating(false)
-    generateWords({ ...updated, knownWords: known })
-  }
-
-  const handleCalibrationSkip = () => {
-    setCalibrating(false)
-    generateWords()
-  }
-
-  // Generates the FIRST batch only (from the summary, after calibration).
+  // Generates the FIRST batch only (from the summary).
   // Subsequent additions ("+ Add 6 more", picking a suggested topic) go
   // through addMoreWords/the amplify endpoint instead, since by then the
   // deck already exists and should be extended directly, not regenerated
   // locally and saved later.
   const generateWords = async (profileOverride) => {
     const profile = profileOverride || answers
-    // `knownWords` rides in on the override from calibration — keep the raw
-    // array out of the request body, the API only wants existingWords text.
-    const { knownWords: known = [], ...profileFields } = profile
     setLoading(true)
     setError('')
     setSavedDeckId(null)
@@ -226,7 +193,7 @@ export default function Home({ user, lastProfile, startNew = false }) {
       const response = await fetch('/api/generate-words', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...profileFields, existingWords: known.join(', ') })
+        body: JSON.stringify({ ...profile, existingWords: '' })
       })
       if (response.status === 401) { router.push('/login?next=/'); return }
       const data = await response.json()
@@ -458,14 +425,7 @@ export default function Home({ user, lastProfile, startNew = false }) {
     <div className={`min-h-screen flex items-center justify-center bg-muted/40 p-4 sm:p-6 ${step === 8 ? 'dark:bg-background' : ''}`}>
       <div className={`rounded-2xl p-6 sm:p-8 w-full transition-[max-width] ${step === 8 ? 'bg-card text-card-foreground shadow-sm ring-1 ring-foreground/10 dark:bg-transparent dark:text-white dark:shadow-none dark:ring-0 dark:rounded-none dark:p-0' : 'bg-card text-card-foreground shadow-sm ring-1 ring-foreground/10'} ${step === 8 && viewMode === 'list' ? 'max-w-2xl' : 'max-w-md'}`}>
 
-        {calibrating ? (
-          <Calibration
-            selfLevel={answers.level}
-            levelOptions={LEVEL_OPTIONS}
-            onComplete={handleCalibrationComplete}
-            onSkip={handleCalibrationSkip}
-          />
-        ) : survivalPicker ? (
+        {survivalPicker ? (
           <SurvivalGuidePicker
             guides={SURVIVAL_GUIDES}
             loading={saving}
@@ -664,7 +624,7 @@ export default function Home({ user, lastProfile, startNew = false }) {
                 <AlertDescription>{error}</AlertDescription>
               </Alert>
             )}
-            <Button onClick={beginCalibration} disabled={loading} className="w-full h-12 rounded-xl text-base">
+            <Button onClick={() => generateWords()} disabled={loading} className="w-full h-12 rounded-xl text-base">
               {loading && <Loader2 className="size-4 animate-spin" />}
               {loading ? 'Generating...' : 'Generate my words'}
             </Button>

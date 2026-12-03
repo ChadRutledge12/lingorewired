@@ -46,7 +46,7 @@ talk-through with you before anyone writes code.
 | LR-8 | Apply `dialectGuidance` to *all* generators + trust badge | Only the main generator enforces dialect today | P2 | M | open | Words-only / title / readings / translate all honor dialect; a visible "Spain Spanish" badge |
 | LR-9 | Raise level ceiling to C1/C2 + receptive-vs-productive toggle | One static level fails heritage / false-beginner / C1+ learners | P3 | L | open | Level supports C1/C2; per-card "I know this, test production" option |
 | LR-39 | Explain Smart review mode to the learner | Smart is the *default* review mode, yet nothing says what it does — the exercise silently changes per card (Flip → Fill-in/Type → Type as a word moves New → Familiar → Mastered), which reads as random. Same "silent algorithm" problem LR-6 was after | P2 | S | **shipped** `d652f9b` | — |
-| LR-30 | **Rework the level/placement test** | Current calibration screen is too lightweight to trust | P2 | M | open — needs a talk-through with you first | Agreed design, then built |
+| LR-30 | **Rework the level/placement test** | The old calibration screen was too lightweight to trust and has been removed; level is now self-reported | P2 | M | open — needs a talk-through with you first | Agreed design, then built |
 
 ## 🔁 Epic C — Habit loop & retention
 

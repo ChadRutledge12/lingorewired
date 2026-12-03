@@ -2,7 +2,7 @@
 
 // Situation picker for the premade "survival guide" decks — replaces the old
 // AI fast-path. Purely presentational: tapping a guide hands it straight back
-// to the parent, which owns saving/navigation (same pattern as Calibration).
+// to the parent, which owns saving/navigation.
 export default function SurvivalGuidePicker({ guides, onSelect, onBack, loading }) {
   return (
     <div>
