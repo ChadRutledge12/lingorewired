@@ -180,7 +180,7 @@ export default async function DecksPage() {
                   </div>
                   {c.total > 0 && (
                     <Link href={`/lab/${deck.id}`} className="mt-3 inline-flex items-center gap-1.5 self-start text-sm text-muted-foreground dark:text-white/60 hover:text-foreground dark:hover:text-white">
-                      <FlaskConical className="size-3.5" /> Practice in the Grammar Lab
+                      <FlaskConical className="size-3.5" /> Practice in the Verb Lab
                     </Link>
                   )}
                 </div>

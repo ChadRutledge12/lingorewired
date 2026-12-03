@@ -18,7 +18,7 @@ export default async function GuideIndex({ searchParams }) {
           <Link
             href={deck ? `/lab/${deck}` : '/decks'}
             className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-            <ArrowLeft className="size-3.5" /> {deck ? 'Back to the Grammar Lab' : 'Back to decks'}
+            <ArrowLeft className="size-3.5" /> {deck ? 'Back to the Verb Lab' : 'Back to decks'}
           </Link>
         </div>
 

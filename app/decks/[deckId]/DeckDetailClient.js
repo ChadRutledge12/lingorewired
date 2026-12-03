@@ -686,7 +686,7 @@ export default function DeckDetailClient({ deck, initialCards, dueCount, initial
             size="sm"
             disabled={cards.length === 0}
             className="rounded-xl">
-            <Link href={`/lab/${deck.id}`}><FlaskConical className="size-3.5" /> Grammar Lab</Link>
+            <Link href={`/lab/${deck.id}`}><FlaskConical className="size-3.5" /> Verb Lab</Link>
           </Button>
           <Button
             variant="outline"

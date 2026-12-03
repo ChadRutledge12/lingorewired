@@ -244,7 +244,7 @@ export default function ReviewClient({ deckId, deckName, initialCards }) {
             </div>
             {deckId && (
               <Button asChild variant="ghost" className="w-full rounded-xl text-slate-500 dark:text-white/60 hover:text-slate-900 dark:hover:text-white dark:hover:bg-white/10">
-                <Link href={`/lab/${deckId}`}><FlaskConical className="size-4" /> Practice these words in the Grammar Lab</Link>
+                <Link href={`/lab/${deckId}`}><FlaskConical className="size-4" /> Practice these verbs in the Verb Lab</Link>
               </Button>
             )}
             <Button asChild variant="ghost" className="w-full rounded-xl text-slate-500 dark:text-white/60 hover:text-slate-900 dark:hover:text-white dark:hover:bg-white/10">

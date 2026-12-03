@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { conjugate, personsFor, PERSON_LABELS, TENSES } from '@/lib/conjugate'
 import { splitAtForm } from '@/lib/labSentences'
 import { TENSE_INFO, TENSE_GROUPS } from '@/lib/grammarGuide'
+import PracticeClient from './PracticeClient'
 
 const label = (t) => TENSE_INFO[t].label
 
@@ -123,6 +124,7 @@ export default function LabClient({ deckId, deckName, verbs }) {
   const [tenses, setTenses] = useState(['present'])
   const [vos, setVos] = useState(false)
   const [vosotros, setVosotros] = useState(false)
+  const [view, setView] = useState('tables')
   // Seeded from the server's cache; grows as sentences are generated.
   const [sentences, setSentences] = useState(() =>
     Object.fromEntries(verbs.map((v) => [v.id, v.lab_sentences || {}])),
@@ -166,13 +168,18 @@ export default function LabClient({ deckId, deckName, verbs }) {
           </Link>
         </div>
 
-        <h1 className="text-2xl font-semibold">Grammar Lab</h1>
+        <h1 className="text-2xl font-semibold">Verb Lab</h1>
         <p className="mb-2 text-sm text-muted-foreground">
-          The verbs in {deckName}, conjugated. Pick the tenses you want to see.
+          The verbs in {deckName}. Pick the tenses, then study the tables or practise in full sentences.
         </p>
         <Link href={`/lab/guide?deck=${deckId}`} className="mb-6 inline-block text-sm text-primary underline-offset-4 hover:underline">
           Read the grammar guide
         </Link>
+
+        <div className="mb-6 flex flex-wrap gap-2" role="group" aria-label="View">
+          <Toggle pressed={view === 'tables'} onClick={() => setView('tables')}>Tables</Toggle>
+          <Toggle pressed={view === 'practice'} onClick={() => setView('practice')}>Practice</Toggle>
+        </div>
 
         {TENSE_GROUPS.map((g) => (
           <div key={g.label} className="mb-4">
@@ -213,6 +220,15 @@ export default function LabClient({ deckId, deckName, verbs }) {
           </div>
         ) : tenses.length === 0 ? (
           <p className="border-t border-border py-8 text-sm text-muted-foreground">Choose at least one tense.</p>
+        ) : view === 'practice' ? (
+          <PracticeClient
+            verbs={verbs}
+            sentences={sentences}
+            tenses={tenses}
+            persons={persons}
+            status={status}
+            onLoad={loadSentences}
+          />
         ) : (
           verbs.map((v) => (
             <VerbTable
